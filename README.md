@@ -11,11 +11,11 @@
 <div align="center">
 
 <p>
-  <a href="https://github.com/ejbills/DockDoor/releases/latest/download/DockDoor.dmg">
-    <img src="https://img.shields.io/github/downloads/ejbills/DockDoor/latest/total?style=flat&label=Downloads%20%40latest&labelColor=444&logo=hack-the-box&logoColor=white&cacheSeconds=600" alt="Latest downloads">
+  <a href="https://github.com/TonyNguyenHM/DockDoor-Custom/releases/download/latest/DockDoor-macOS.zip">
+    <img src="https://img.shields.io/github/downloads/TonyNguyenHM/DockDoor-Custom/latest/total?style=flat&label=Downloads%20%40latest&labelColor=444&logo=hack-the-box&logoColor=white&cacheSeconds=600" alt="Latest downloads">
   </a>
-  <a href="https://github.com/ejbills/DockDoor/releases">
-    <img src="https://img.shields.io/github/downloads/ejbills/DockDoor/total?label=Total%20Downloads" alt="Total downloads">
+  <a href="https://github.com/TonyNguyenHM/DockDoor-Custom/releases">
+    <img src="https://img.shields.io/github/downloads/TonyNguyenHM/DockDoor-Custom/total?label=Total%20Downloads" alt="Total downloads">
   </a>
 </p>
 
@@ -38,7 +38,7 @@ Live window previews, Alt+Tab switching and keyboard controls for the Dock you a
 
 1. **Download & unzip** `DockDoor-macOS.zip` from [Releases](https://github.com/TonyNguyenHM/DockDoor-Custom/releases/latest), then drag **DockDoor.app** into your **Applications** folder.
 2. **First launch:** if macOS blocks the app, open **System Settings → Privacy & Security**, scroll down to the DockDoor message, and click **Open Anyway**.
-3. **Grant permissions** in **Privacy & Security** for DockDoor: **Accessibility**, **Screen & System Audio Recording**, and **Full Disk Access**. Every release is signed with the same persistent identity, so future updates keep these permissions automatically.
+3. **Grant permissions** in **Privacy & Security** for DockDoor: **Accessibility**, **Screen & System Audio Recording**, and **Full Disk Access**. Full Disk Access is required on any new Mac so DockDoor can read Chrome's profile data (`Local State` and profile pictures) and show real Chrome profile avatars on window previews — without it, avatars fall back to colored initials. Every release is signed with the same persistent identity, so future updates keep these permissions automatically.
 
 ## Table of Contents
 
@@ -65,12 +65,12 @@ See it in motion at **[dockdoor.net](https://dockdoor.net)**.
 
 ## Install
 
-- **[Download DockDoor.dmg](https://github.com/ejbills/DockDoor/releases/latest/download/DockDoor.dmg)**
-- Or with Homebrew: `brew install --cask dockdoor`
+- **[Download DockDoor-macOS.zip](https://github.com/TonyNguyenHM/DockDoor-Custom/releases/download/latest/DockDoor-macOS.zip)** — pre-signed build of this fork, including Chrome profile avatars on window previews. Unzip it and drag `DockDoor.app` into `/Applications`, then complete steps 2–3 in [Download & Install](#download--install-macos) above.
+- **Homebrew note:** `brew install --cask dockdoor` (and the upstream `.dmg`) install the **upstream** DockDoor by ejbills, which does **not** include this fork's Chrome profile avatar feature. Use the zip above for this fork.
 
-Free for macOS 13 Ventura and later, on Apple silicon and Intel. Notarized by Apple, and it keeps itself up to date.
+Free for macOS 13 Ventura and later, on Apple silicon and Intel.
 
-Only download DockDoor from [dockdoor.net](https://dockdoor.net) or this repository's [releases](https://github.com/ejbills/DockDoor/releases).
+Only download this fork's build from this repository's [releases](https://github.com/TonyNguyenHM/DockDoor-Custom/releases).
 
 <p align="right"><a href="#readme-top">Back to top ⬆️</a></p>
 
