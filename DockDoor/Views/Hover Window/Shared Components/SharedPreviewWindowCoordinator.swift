@@ -906,7 +906,9 @@ final class SharedPreviewWindowCoordinator: NSPanel {
             let windowsToShow: [WindowInfo]
             let resolvedInitialIndex: Int?
             if centeredHoverWindowState == nil {
-                let initialWindow: WindowInfo? = initialIndex.flatMap { initialIndex >= 0 && initialIndex < windows.count ? windows[initialIndex] : nil }
+                let initialWindow: WindowInfo? = initialIndex.flatMap { index in
+                    windows.indices.contains(index) ? windows[index] : nil
+                }
                 windowsToShow = ChromeProfileResolver.groupedByProfile(windows)
                 resolvedInitialIndex = initialWindow.flatMap { target in
                     windowsToShow.firstIndex(where: { $0.id == target.id && $0.app.processIdentifier == target.app.processIdentifier })
