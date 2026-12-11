@@ -227,6 +227,8 @@ enum ChromeProfileResolver {
               let infoCache = profile["info_cache"] as? [String: [String: Any]]
         else { return nil }
 
+        // Sort by profile directory so duplicate display names (e.g. several
+        // "Gia Huy" profiles) consistently match the earliest profile first.
         return infoCache.map { profileDir, info in
             Entry(
                 profileDir: profileDir,
@@ -236,7 +238,7 @@ enum ChromeProfileResolver {
                 fillColor: themeColor(from: info["default_avatar_fill_color"]) ?? themeColor(from: info["profile_highlight_color"]),
                 colorSeed: (info["profile_color_seed"] as? NSNumber)?.intValue
             )
-        }
+        }.sorted { $0.profileDir.localizedStandardCompare($1.profileDir) == .orderedAscending }
     }
 
     private static func nonEmpty(_ string: String?) -> String? {
