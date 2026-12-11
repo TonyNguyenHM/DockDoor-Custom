@@ -118,7 +118,14 @@ enum ChromeProfileResolver {
             )
         }
 
-        return incognito ? syntheticIncognitoProfile() : nil
+        // Fallback when Local State is unreadable (e.g. TCC) or has no match:
+        // still surface the profile extracted from the window title.
+        return ChromeProfile(
+            name: profileName,
+            profileDir: "",
+            avatarImage: incognito ? incognitoAvatarImage() : fallbackInitialsAvatarImage(for: profileName),
+            isIncognito: incognito
+        )
     }
 
     static func resolvedProfile(for windowInfo: WindowInfo) -> ChromeProfile? {
@@ -324,8 +331,22 @@ enum ChromeProfileResolver {
         return result.isEmpty ? "?" : result
     }
 
+    private static func fallbackInitialsAvatarImage(for profileName: String) -> NSImage {
+        let cacheKey = "fallback-initials|" + profileName.lowercased()
+        if let cachedImage = avatarCache[cacheKey] ?? nil {
+            return cachedImage
+        }
+        let image = initialsAvatarImage(color: deterministicColor(for: profileName), displayName: profileName)
+        avatarCache[cacheKey] = image
+        return image
+    }
+
     private static func initialsAvatarImage(for entry: Entry, displayName: String) -> NSImage {
         let color = entry.fillColor ?? entry.colorSeed.map { color(fromSeed: $0) } ?? deterministicColor(for: displayName)
+        return initialsAvatarImage(color: color, displayName: displayName)
+    }
+
+    private static func initialsAvatarImage(color: NSColor, displayName: String) -> NSImage {
         let size = NSSize(width: 40, height: 40)
         let image = NSImage(size: size)
         image.lockFocus()

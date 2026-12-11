@@ -383,8 +383,8 @@ struct WindowPreview: View, Equatable {
                         .if(!appearance.disableDockStyleTitles) { view in
                             view.materialPill(backgroundAppearance: backgroundAppearance)
                         }
+                        .opacity(titlePresentation.isVisible ? 1 : 0)
                 }
-                .opacity(titlePresentation.isVisible ? 1 : 0)
             }
         }
 
@@ -746,8 +746,8 @@ struct WindowPreview: View, Equatable {
                         .if(!appearance.disableDockStyleTitles) { view in
                             view.materialPill(backgroundAppearance: backgroundAppearance)
                         }
+                        .opacity(titlePresentation.isVisible ? 1 : 0)
                 }
-                .opacity(titlePresentation.isVisible ? 1 : 0)
             }
         }
 
