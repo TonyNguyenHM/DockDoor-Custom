@@ -190,6 +190,10 @@ struct WindowPreview: View, Equatable {
         ChromeProfileResolver.resolvedProfile(for: windowInfo)
     }
 
+    private var displayWindowTitle: String? {
+        ChromeProfileResolver.displayTitle(for: windowInfo)
+    }
+
     @ViewBuilder
     private func chromeProfileAvatar(size: CGFloat) -> some View {
         if let chromeProfile, let avatarImage = chromeProfile.avatarImage {
@@ -299,6 +303,12 @@ struct WindowPreview: View, Equatable {
                 .padding(8)
             }
         }
+        .overlay(alignment: .bottomTrailing) {
+            if !skeletonMode, !windowSwitcherActive {
+                chromeProfileAvatar(size: 22)
+                    .padding(6)
+            }
+        }
         .dynamicWindowFrame(
             allowDynamicSizing: appearance.allowDynamicImageSizing,
             dimensions: dimensions,
@@ -365,7 +375,7 @@ struct WindowPreview: View, Equatable {
 
     @ViewBuilder
     private func embeddedDockPreviewControls(_ selected: Bool) -> some View {
-        let titleToShow: String? = if let windowTitle = windowInfo.windowName, !windowTitle.isEmpty {
+        let titleToShow: String? = if let windowTitle = displayWindowTitle, !windowTitle.isEmpty {
             windowTitle
         } else {
             windowInfo.app.localizedName
@@ -384,19 +394,13 @@ struct WindowPreview: View, Equatable {
 
         let titleContent = Group {
             if titlePresentation.reservesSpace, let title = titleToShow {
-                HStack(spacing: 6) {
-                    if chromeProfile?.avatarImage != nil {
-                        chromeProfileAvatar(size: 20)
+                titleLabel(title, scrolls: titlePresentation.isVisible)
+                    .font(appearance.windowTitleFontSize.font)
+                    .padding(4)
+                    .if(!appearance.disableDockStyleTitles) { view in
+                        view.materialPill(backgroundAppearance: backgroundAppearance)
                     }
-
-                    titleLabel(title, scrolls: titlePresentation.isVisible)
-                        .font(appearance.windowTitleFontSize.font)
-                        .padding(4)
-                        .if(!appearance.disableDockStyleTitles) { view in
-                            view.materialPill(backgroundAppearance: backgroundAppearance)
-                        }
-                }
-                .opacity(titlePresentation.isVisible ? 1 : 0)
+                    .opacity(titlePresentation.isVisible ? 1 : 0)
             }
         }
 
@@ -632,7 +636,7 @@ struct WindowPreview: View, Equatable {
         let shouldShowControls = showControlsContent && hasWindowSwitcherControlContent
         let shouldShowWindowTitle = appearance.showWindowTitle &&
             (appearance.windowTitleVisibility == .alwaysVisible || selected || isHoveringOverWindowSwitcherPreview)
-        let windowTitle = windowInfo.windowName
+        let windowTitle = displayWindowTitle
         let hasWindowTitleLabel = shouldShowWindowTitle &&
             windowTitle?.isEmpty == false &&
             windowTitle != windowInfo.app.localizedName
@@ -727,7 +731,7 @@ struct WindowPreview: View, Equatable {
 
     private func dockPreviewContent(_ selected: Bool, isLeadingControls: Bool, showTitleContent: Bool = true, showControlsContent: Bool = true) -> some View {
         // Determine what title to show: window name first, then app name as fallback
-        let titleToShow: String? = if let windowTitle = windowInfo.windowName, !windowTitle.isEmpty {
+        let titleToShow: String? = if let windowTitle = displayWindowTitle, !windowTitle.isEmpty {
             windowTitle
         } else {
             windowInfo.app.localizedName
@@ -746,19 +750,13 @@ struct WindowPreview: View, Equatable {
 
         let titleContent = Group {
             if titlePresentation.reservesSpace, let title = titleToShow {
-                HStack(spacing: 6) {
-                    if chromeProfile?.avatarImage != nil {
-                        chromeProfileAvatar(size: 20)
+                titleLabel(title, scrolls: titlePresentation.isVisible)
+                    .font(appearance.windowTitleFontSize.font)
+                    .padding(4)
+                    .if(!appearance.disableDockStyleTitles) { view in
+                        view.materialPill(backgroundAppearance: backgroundAppearance)
                     }
-
-                    titleLabel(title, scrolls: titlePresentation.isVisible)
-                        .font(appearance.windowTitleFontSize.font)
-                        .padding(4)
-                        .if(!appearance.disableDockStyleTitles) { view in
-                            view.materialPill(backgroundAppearance: backgroundAppearance)
-                        }
-                }
-                .opacity(titlePresentation.isVisible ? 1 : 0)
+                    .opacity(titlePresentation.isVisible ? 1 : 0)
             }
         }
 

@@ -63,7 +63,7 @@ struct WindowPreviewCompact: View, Equatable {
     }
 
     private var windowTitle: String? {
-        let title = windowInfo.windowName ?? ""
+        let title = ChromeProfileResolver.displayTitle(for: windowInfo) ?? ""
         if title.isEmpty || title == appName {
             return nil
         }
