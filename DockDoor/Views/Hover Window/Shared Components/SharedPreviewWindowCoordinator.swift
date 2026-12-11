@@ -888,6 +888,8 @@ final class SharedPreviewWindowCoordinator: NSPanel {
                                    renderStartTime: CFAbsoluteTime? = nil)
     {
         guard !windows.isEmpty else { return }
+        // TEMP DEBUG (Phase 1)
+        ChromeProfileDebug.log("[performShowWindow] centered=\(String(describing: centeredHoverWindowState)) switcherActive=\(windowSwitcherCoordinator.windowSwitcherActive) windows=\(windows.map { "\($0.id):bundle=\($0.app.bundleIdentifier ?? "nil") name=\($0.windowName ?? "nil")" }.joined(separator: " | "))")
 
         let shouldCenterOnScreen = centeredHoverWindowState != .none
 
