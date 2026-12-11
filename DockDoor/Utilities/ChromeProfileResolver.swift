@@ -45,6 +45,15 @@ enum ChromeProfileResolver {
     private static let watchQueue = DispatchQueue(label: "com.dockdoor.chrome-profile-watcher")
     private static var fileSource: DispatchSourceFileSystemObject?
 
+    private struct PictureWatcherBox {
+        let dirSource: DispatchSourceFileSystemObject?
+        let fileSource: DispatchSourceFileSystemObject?
+        let picPath: String?
+        let picModificationDate: Date?
+    }
+
+    private static var pictureWatchers: [String: PictureWatcherBox] = [:]
+
     private static var chromeRoot: URL {
         FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/Google/Chrome", isDirectory: true)
@@ -174,6 +183,7 @@ enum ChromeProfileResolver {
             if !didInitialLoad, let parsed = parseEntries(at: localStateURL) {
                 cachedEntries = parsed
                 didInitialLoad = true
+                reconcilePictureWatchersLocked()
             }
         }
         return cachedEntries
@@ -210,6 +220,7 @@ enum ChromeProfileResolver {
             didInitialLoad = true
             avatarCache.removeAll()
             cachedIncognitoImage = nil
+            reconcilePictureWatchersLocked()
         }
 
         if events.contains(.rename) || events.contains(.delete) {
@@ -217,6 +228,79 @@ enum ChromeProfileResolver {
             detachWatcherLocked()
             attachWatcherLocked()
         }
+    }
+
+    // MARK: - Profile picture watcher
+
+    private static func makePictureWatcher(atPath path: String, isDirectory: Bool) -> DispatchSourceFileSystemObject? {
+        let descriptor = open(path, O_EVTONLY)
+        guard descriptor >= 0 else { return nil }
+
+        let source = DispatchSource.makeFileSystemObjectSource(
+            fileDescriptor: descriptor,
+            eventMask: [.write, .rename, .delete, .extend, .attrib],
+            queue: watchQueue
+        )
+        source.setEventHandler { handleProfilePictureEvent(isDirectory: isDirectory) }
+        source.setCancelHandler { close(descriptor) }
+        source.resume()
+        return source
+    }
+
+    private static func handleProfilePictureEvent(isDirectory: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+
+        // File sources only fire for the picture itself; directory sources fire
+        // for any entry in the (busy) profile folder, so only clear the avatar
+        // cache when the picture path/mtime actually changed.
+        let changed = reconcilePictureWatchersLocked()
+        if !isDirectory || changed {
+            avatarCache.removeAll()
+        }
+    }
+
+    @discardableResult
+    private static func reconcilePictureWatchersLocked() -> Bool {
+        var changed = false
+        let desiredDirs = Set(cachedEntries.map(\.profileDir))
+
+        for (profileDir, box) in pictureWatchers where !desiredDirs.contains(profileDir) {
+            box.dirSource?.cancel()
+            box.fileSource?.cancel()
+            pictureWatchers.removeValue(forKey: profileDir)
+            changed = true
+        }
+
+        for entry in cachedEntries {
+            let profileDirURL = chromeRoot.appendingPathComponent(entry.profileDir, isDirectory: true)
+            let candidates = [entry.pictureFileName, fallbackPictureFileName].compactMap { nonEmpty($0) }
+            let picURL = candidates.map { profileDirURL.appendingPathComponent($0) }
+                .first { FileManager.default.fileExists(atPath: $0.path) }
+            let picModDate = picURL.flatMap {
+                (try? FileManager.default.attributesOfItem(atPath: $0.path)[.modificationDate]) as? Date
+            }
+
+            if let box = pictureWatchers[entry.profileDir],
+               box.picPath == picURL?.path,
+               box.picModificationDate == picModDate
+            {
+                continue
+            }
+
+            if let box = pictureWatchers[entry.profileDir] {
+                box.dirSource?.cancel()
+                box.fileSource?.cancel()
+            }
+            changed = true
+            pictureWatchers[entry.profileDir] = PictureWatcherBox(
+                dirSource: makePictureWatcher(atPath: profileDirURL.path, isDirectory: true),
+                fileSource: picURL.flatMap { makePictureWatcher(atPath: $0.path, isDirectory: false) },
+                picPath: picURL?.path,
+                picModificationDate: picModDate
+            )
+        }
+        return changed
     }
 
     private static func parseEntries(at url: URL) -> [Entry]? {
