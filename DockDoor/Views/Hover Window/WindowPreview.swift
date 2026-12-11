@@ -996,10 +996,6 @@ struct WindowPreview: View, Equatable {
             .fixedSize()
             .opacity(skeletonMode ? 0 : 1)
             .allowsHitTesting(!skeletonMode && !mockPreviewActive)
-            .onAppear {
-                // TEMP DEBUG (Phase 1)
-                ChromeProfileDebug.log("[WindowPreview.onAppear] switcher=\(windowSwitcherActive) bundle=\(windowInfo.app.bundleIdentifier ?? "nil") windowName=\(windowInfo.windowName ?? "nil") profile=\(chromeProfile?.name ?? "nil") avatar=\(ChromeProfileDebug.avatarStatus(chromeProfile?.avatarImage))")
-            }
             .onDisappear {
                 cancelFullPreviewHover()
             }

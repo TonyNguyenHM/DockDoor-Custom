@@ -245,10 +245,6 @@ struct WindowPreviewCompact: View, Equatable {
             onTap: onTap
         )
         .allowsHitTesting(!mockPreviewActive)
-        .onAppear {
-            // TEMP DEBUG (Phase 1)
-            ChromeProfileDebug.log("[WindowPreviewCompact.onAppear] switcher=\(windowSwitcherActive) bundle=\(windowInfo.app.bundleIdentifier ?? "nil") windowName=\(windowInfo.windowName ?? "nil") profile=\(chromeProfile?.name ?? "nil") avatar=\(ChromeProfileDebug.avatarStatus(chromeProfile?.avatarImage))")
-        }
     }
 
     @ViewBuilder

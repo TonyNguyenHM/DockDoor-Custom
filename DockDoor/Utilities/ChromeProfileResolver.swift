@@ -1,31 +1,6 @@
 import AppKit
 import SwiftUI
 
-// TEMP DEBUG (Phase 1 investigation) — remove before release.
-enum ChromeProfileDebug {
-    private static let lock = NSLock()
-
-    static func log(_ message: String) {
-        lock.lock()
-        defer { lock.unlock() }
-        let path = "/tmp/dockdoor_chrome_debug.log"
-        if !FileManager.default.fileExists(atPath: path) {
-            FileManager.default.createFile(atPath: path, contents: nil)
-        }
-        guard let handle = try? FileHandle(forWritingTo: URL(fileURLWithPath: path)) else { return }
-        defer { try? handle.close() }
-        try? handle.seekToEnd()
-        if let data = "[\(Date())] \(message)\n".data(using: .utf8) {
-            try? handle.write(contentsOf: data)
-        }
-    }
-
-    static func avatarStatus(_ image: NSImage?) -> String {
-        guard let image else { return "nil" }
-        return "non-nil \(Int(image.size.width))x\(Int(image.size.height))"
-    }
-}
-
 struct ChromeProfile: Equatable {
     let name: String
     var profileName: String { name }
@@ -122,18 +97,13 @@ enum ChromeProfileResolver {
     static func resolvedProfile(bundleIdentifier: String?, windowTitle: String?) -> ChromeProfile? {
         guard bundleIdentifier == chromeBundleIdentifier,
               let windowTitle, !windowTitle.isEmpty
-        else {
-            ChromeProfileDebug.log("[resolver] EARLY-NIL bundle=\(bundleIdentifier ?? "nil") rawWindowTitle=\(windowTitle ?? "nil")")
-            return nil
-        }
+        else { return nil }
 
         let incognito = isIncognito(windowTitle: windowTitle)
         guard let profileName = profileName(fromWindowTitle: windowTitle) else {
-            ChromeProfileDebug.log("[resolver] NO-EXTRACT bundle=\(bundleIdentifier ?? "nil") rawWindowTitle=\(windowTitle) incognito=\(incognito)")
             return incognito ? syntheticIncognitoProfile() : nil
         }
         if profileName.lowercased() == "incognito" {
-            ChromeProfileDebug.log("[resolver] SYNTHETIC-INCOGNITO rawWindowTitle=\(windowTitle) extracted=\(profileName)")
             return syntheticIncognitoProfile()
         }
 
@@ -145,35 +115,26 @@ enum ChromeProfileResolver {
         let entry = entries.first(where: {
             $0.name?.lowercased() == key || $0.gaiaName?.lowercased() == key
         })
-        // TEMP DEBUG
-        ChromeProfileDebug.log("[resolver] rawWindowTitle=\(windowTitle) extractedProfile=\(profileName) incognito=\(incognito) entries.count=\(entries.count) matchedEntry=\(entry.map { "\($0.profileDir) name=\($0.name ?? "nil") gaia=\($0.gaiaName ?? "nil") pic=\($0.pictureFileName ?? "nil")" } ?? "nil")")
 
         if let entry {
             // Single-profile Chrome windows stay unchanged (except Incognito).
-            guard entries.count > 1 || incognito else {
-                ChromeProfileDebug.log("[resolver] SINGLE-PROFILE-NIL extractedProfile=\(profileName)")
-                return nil
-            }
-            let profile = ChromeProfile(
+            guard entries.count > 1 || incognito else { return nil }
+            return ChromeProfile(
                 name: profileName,
                 profileDir: entry.profileDir,
                 avatarImage: incognito ? incognitoAvatarImage() : avatarImage(for: entry, displayName: profileName),
                 isIncognito: incognito
             )
-            ChromeProfileDebug.log("[resolver] MATCHED profile=\(profile.name) dir=\(profile.profileDir) avatar=\(ChromeProfileDebug.avatarStatus(profile.avatarImage)) incognito=\(incognito)")
-            return profile
         }
 
         // Fallback when Local State is unreadable (e.g. TCC) or has no match:
         // still surface the profile extracted from the window title.
-        let fallbackProfile = ChromeProfile(
+        return ChromeProfile(
             name: profileName,
             profileDir: "",
             avatarImage: incognito ? incognitoAvatarImage() : fallbackInitialsAvatarImage(for: profileName),
             isIncognito: incognito
         )
-        ChromeProfileDebug.log("[resolver] FALLBACK reason=\(entries.isEmpty ? "entriesEmpty" : "noMatch") profile=\(fallbackProfile.name) avatar=\(ChromeProfileDebug.avatarStatus(fallbackProfile.avatarImage)) incognito=\(incognito)")
-        return fallbackProfile
     }
 
     static func resolvedProfile(for windowInfo: WindowInfo) -> ChromeProfile? {
@@ -343,25 +304,16 @@ enum ChromeProfileResolver {
     }
 
     private static func parseEntries(at url: URL) -> [Entry]? {
-        let data: Data
-        do {
-            data = try Data(contentsOf: url)
-        } catch {
-            ChromeProfileDebug.log("[resolver] LocalState READ FAILED path=\(url.path) error=\(error)")
-            return nil
-        }
-        guard let object = try? JSONSerialization.jsonObject(with: data),
+        guard let data = try? Data(contentsOf: url),
+              let object = try? JSONSerialization.jsonObject(with: data),
               let root = object as? [String: Any],
               let profile = root["profile"] as? [String: Any],
               let infoCache = profile["info_cache"] as? [String: [String: Any]]
-        else {
-            ChromeProfileDebug.log("[resolver] LocalState PARSE FAILED bytes=\(data.count)")
-            return nil
-        }
+        else { return nil }
 
         // Sort by profile directory so duplicate display names (e.g. several
         // "Gia Huy" profiles) consistently match the earliest profile first.
-        let entries = infoCache.map { profileDir, info in
+        return infoCache.map { profileDir, info in
             Entry(
                 profileDir: profileDir,
                 name: nonEmpty(info["name"] as? String),
@@ -371,8 +323,6 @@ enum ChromeProfileResolver {
                 colorSeed: (info["profile_color_seed"] as? NSNumber)?.intValue
             )
         }.sorted { $0.profileDir.localizedStandardCompare($1.profileDir) == .orderedAscending }
-        ChromeProfileDebug.log("[resolver] LocalState READ OK entries=\(entries.count) dirs=\(entries.map(\.profileDir))")
-        return entries
     }
 
     private static func nonEmpty(_ string: String?) -> String? {
@@ -443,9 +393,7 @@ enum ChromeProfileResolver {
         var image: NSImage?
         for fileName in candidates {
             let url = chromeRoot.appendingPathComponent(entry.profileDir, isDirectory: true).appendingPathComponent(fileName)
-            let loaded = circularCroppedImage(at: url)
-            ChromeProfileDebug.log("[resolver] avatarImage dir=\(entry.profileDir) candidate=\(fileName) exists=\(FileManager.default.fileExists(atPath: url.path)) loaded=\(loaded != nil)")
-            if let loaded {
+            if let loaded = circularCroppedImage(at: url) {
                 image = loaded
                 break
             }

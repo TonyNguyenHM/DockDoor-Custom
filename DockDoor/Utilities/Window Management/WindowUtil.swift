@@ -1287,10 +1287,6 @@ extension WindowUtil {
                 isMinimized: minimizedState,
                 isHidden: hiddenState
             )
-            // TEMP DEBUG (Phase 1)
-            if displayApp.bundleIdentifier == ChromeProfileResolver.chromeBundleIdentifier {
-                ChromeProfileDebug.log("[captureAndCacheWindowInfo/SC] id=\(windowID) scWindowTitle=\(window.title ?? "nil") finalWindowName=\(windowInfo.windowName ?? "nil")")
-            }
 
             if let image = try? await captureWindowImage(window: window) {
                 windowInfo.image = image
@@ -1478,10 +1474,6 @@ extension WindowUtil {
             isHidden: hiddenState
         )
         info.windowName = windowTitle
-        // TEMP DEBUG (Phase 1)
-        if app.bundleIdentifier == ChromeProfileResolver.chromeBundleIdentifier {
-            ChromeProfileDebug.log("[buildAXWindowInfo] cgID=\(cgID) attributesTitle=\(attributes.title ?? "nil") cgsTitle=\(cgID.cgsTitle() ?? "nil") finalWindowName=\(info.windowName ?? "nil")")
-        }
         if let position = attributes.position, let size = attributes.size {
             info.frame = CGRect(origin: position, size: size)
         }

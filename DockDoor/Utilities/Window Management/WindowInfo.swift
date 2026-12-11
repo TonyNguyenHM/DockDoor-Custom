@@ -41,11 +41,6 @@ struct WindowInfo: Identifiable, Hashable {
         } else {
             windowName = windowProvider.title
         }
-        // TEMP DEBUG (Phase 1)
-        if app.bundleIdentifier == ChromeProfileResolver.chromeBundleIdentifier {
-            let axTitleNow = try? axElement.title()
-            ChromeProfileDebug.log("[WindowInfo.init] id=\(id) readsAXTitle=\(readsAXTitle) unresponsive=\(AXResponsiveness.isUnresponsive(app.processIdentifier)) providerTitle=\(windowProvider.title ?? "nil") axTitleNow=\(axTitleNow ?? "nil") finalWindowName=\(windowName ?? "nil")")
-        }
         frame = windowProvider.frame
         self.image = image
         self.axElement = axElement
