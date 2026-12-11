@@ -305,8 +305,8 @@ struct WindowPreview: View, Equatable {
         }
         .overlay(alignment: .bottomTrailing) {
             if !skeletonMode, !windowSwitcherActive {
-                chromeProfileAvatar(size: 22)
-                    .padding(6)
+                chromeProfileAvatar(size: 30)
+                    .padding(8)
             }
         }
         .dynamicWindowFrame(
@@ -664,7 +664,7 @@ struct WindowPreview: View, Equatable {
                     .scaledToFit()
                     .frame(width: appIconSize, height: appIconSize)
                     .overlay(alignment: .bottomTrailing) {
-                        chromeProfileAvatar(size: max(10, appIconSize * 0.45))
+                        chromeProfileAvatar(size: max(16, appIconSize * 0.6))
                             .offset(x: 2, y: 2)
                     }
             }

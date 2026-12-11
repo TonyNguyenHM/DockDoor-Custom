@@ -119,7 +119,7 @@ struct WindowPreviewCompact: View, Equatable {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                chromeProfileAvatar(size: max(10, appearance.compactModeItemSize.iconSize * 0.45))
+                chromeProfileAvatar(size: max(16, appearance.compactModeItemSize.iconSize * 0.6))
                     .offset(x: 2, y: 2)
             }
 
