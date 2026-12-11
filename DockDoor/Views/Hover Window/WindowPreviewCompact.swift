@@ -104,17 +104,19 @@ struct WindowPreviewCompact: View, Equatable {
     var body: some View {
         HStack(spacing: 10) {
             // App icon
-            if let appIcon = windowInfo.app.icon {
-                Image(nsImage: appIcon)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: appearance.compactModeItemSize.iconSize, height: appearance.compactModeItemSize.iconSize)
-            } else {
-                Image(systemName: "app.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: appearance.compactModeItemSize.iconSize, height: appearance.compactModeItemSize.iconSize)
-                    .foregroundStyle(.secondary)
+            Group {
+                if let appIcon = windowInfo.app.icon {
+                    Image(nsImage: appIcon)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: appearance.compactModeItemSize.iconSize, height: appearance.compactModeItemSize.iconSize)
+                } else {
+                    Image(systemName: "app.fill")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: appearance.compactModeItemSize.iconSize, height: appearance.compactModeItemSize.iconSize)
+                        .foregroundStyle(.secondary)
+                }
             }
             .overlay(alignment: .bottomTrailing) {
                 chromeProfileAvatar(size: max(10, appearance.compactModeItemSize.iconSize * 0.45))
