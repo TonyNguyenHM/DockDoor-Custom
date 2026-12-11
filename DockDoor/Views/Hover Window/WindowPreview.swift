@@ -299,12 +299,6 @@ struct WindowPreview: View, Equatable {
                 .padding(8)
             }
         }
-        .overlay(alignment: .bottomTrailing) {
-            if !skeletonMode, !windowSwitcherActive {
-                chromeProfileAvatar(size: 22)
-                    .padding(6)
-            }
-        }
         .dynamicWindowFrame(
             allowDynamicSizing: appearance.allowDynamicImageSizing,
             dimensions: dimensions,
@@ -390,13 +384,19 @@ struct WindowPreview: View, Equatable {
 
         let titleContent = Group {
             if titlePresentation.reservesSpace, let title = titleToShow {
-                titleLabel(title, scrolls: titlePresentation.isVisible)
-                    .font(appearance.windowTitleFontSize.font)
-                    .padding(4)
-                    .if(!appearance.disableDockStyleTitles) { view in
-                        view.materialPill(backgroundAppearance: backgroundAppearance)
+                HStack(spacing: 6) {
+                    if chromeProfile?.avatarImage != nil {
+                        chromeProfileAvatar(size: 20)
                     }
-                    .opacity(titlePresentation.isVisible ? 1 : 0)
+
+                    titleLabel(title, scrolls: titlePresentation.isVisible)
+                        .font(appearance.windowTitleFontSize.font)
+                        .padding(4)
+                        .if(!appearance.disableDockStyleTitles) { view in
+                            view.materialPill(backgroundAppearance: backgroundAppearance)
+                        }
+                }
+                .opacity(titlePresentation.isVisible ? 1 : 0)
             }
         }
 
@@ -746,13 +746,19 @@ struct WindowPreview: View, Equatable {
 
         let titleContent = Group {
             if titlePresentation.reservesSpace, let title = titleToShow {
-                titleLabel(title, scrolls: titlePresentation.isVisible)
-                    .font(appearance.windowTitleFontSize.font)
-                    .padding(4)
-                    .if(!appearance.disableDockStyleTitles) { view in
-                        view.materialPill(backgroundAppearance: backgroundAppearance)
+                HStack(spacing: 6) {
+                    if chromeProfile?.avatarImage != nil {
+                        chromeProfileAvatar(size: 20)
                     }
-                    .opacity(titlePresentation.isVisible ? 1 : 0)
+
+                    titleLabel(title, scrolls: titlePresentation.isVisible)
+                        .font(appearance.windowTitleFontSize.font)
+                        .padding(4)
+                        .if(!appearance.disableDockStyleTitles) { view in
+                            view.materialPill(backgroundAppearance: backgroundAppearance)
+                        }
+                }
+                .opacity(titlePresentation.isVisible ? 1 : 0)
             }
         }
 
