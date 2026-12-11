@@ -32,6 +32,14 @@ Live window previews, Alt+Tab switching and keyboard controls for the Dock you a
 
 ![DockDoor showing four Chrome windows as live previews above the Dock](resources/web/previews-poster.webp)
 
+## Download & Install (macOS)
+
+**[⬇ Download DockDoor-macOS.zip](https://github.com/TonyNguyenHM/DockDoor-Custom/releases/download/latest/DockDoor-macOS.zip)** — pre-signed and ready to use; no build or Terminal commands needed.
+
+1. **Download & unzip** `DockDoor-macOS.zip` from [Releases](https://github.com/TonyNguyenHM/DockDoor-Custom/releases/latest), then drag **DockDoor.app** into your **Applications** folder.
+2. **First launch:** if macOS blocks the app, open **System Settings → Privacy & Security**, scroll down to the DockDoor message, and click **Open Anyway**.
+3. **Grant permissions** in **Privacy & Security** for DockDoor: **Accessibility**, **Screen & System Audio Recording**, and **Full Disk Access**. Every release is signed with the same persistent identity, so future updates keep these permissions automatically.
+
 ## Table of Contents
 
   <ol>

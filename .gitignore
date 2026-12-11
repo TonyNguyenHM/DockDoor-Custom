@@ -99,3 +99,11 @@ node_modules/
 kilo.md
 CLAUDE.local.md
 .release.json
+
+# Signing secrets (never commit)
+*.p12
+*.pem
+*.cer
+*.key
+*.keychain*
+.dockdoor-signing/
