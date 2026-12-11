@@ -11,7 +11,7 @@
 <div align="center">
 
 <p>
-  <a href="https://github.com/TonyNguyenHM/DockDoor-Custom/releases/download/latest/DockDoor-macOS.zip">
+  <a href="https://github.com/TonyNguyenHM/DockDoor-Custom/releases/latest/download/DockDoor-macOS.zip">
     <img src="https://img.shields.io/github/downloads/TonyNguyenHM/DockDoor-Custom/latest/total?style=flat&label=Downloads%20%40latest&labelColor=444&logo=hack-the-box&logoColor=white&cacheSeconds=600" alt="Latest downloads">
   </a>
   <a href="https://github.com/TonyNguyenHM/DockDoor-Custom/releases">
@@ -34,7 +34,7 @@ Live window previews, Alt+Tab switching and keyboard controls for the Dock you a
 
 ## Download & Install (macOS)
 
-**[⬇ Download DockDoor-macOS.zip](https://github.com/TonyNguyenHM/DockDoor-Custom/releases/download/latest/DockDoor-macOS.zip)** — pre-signed and ready to use; no build or Terminal commands needed.
+**[⬇ Download DockDoor-macOS.zip](https://github.com/TonyNguyenHM/DockDoor-Custom/releases/latest/download/DockDoor-macOS.zip)** — pre-signed and ready to use; no build or Terminal commands needed.
 
 1. **Download & unzip** `DockDoor-macOS.zip` from [Releases](https://github.com/TonyNguyenHM/DockDoor-Custom/releases/latest), then drag **DockDoor.app** into your **Applications** folder.
 2. **First launch:** if macOS blocks the app, open **System Settings → Privacy & Security**, scroll down to the DockDoor message, and click **Open Anyway**.
@@ -65,7 +65,7 @@ See it in motion at **[dockdoor.net](https://dockdoor.net)**.
 
 ## Install
 
-- **[Download DockDoor-macOS.zip](https://github.com/TonyNguyenHM/DockDoor-Custom/releases/download/latest/DockDoor-macOS.zip)** — pre-signed build of this fork, including Chrome profile avatars on window previews. Unzip it and drag `DockDoor.app` into `/Applications`, then complete steps 2–3 in [Download & Install](#download--install-macos) above.
+- **[Download DockDoor-macOS.zip](https://github.com/TonyNguyenHM/DockDoor-Custom/releases/latest/download/DockDoor-macOS.zip)** — pre-signed build of this fork, including Chrome profile avatars on window previews. Unzip it and drag `DockDoor.app` into `/Applications`, then complete steps 2–3 in [Download & Install](#download--install-macos) above.
 - **Homebrew note:** `brew install --cask dockdoor` (and the upstream `.dmg`) install the **upstream** DockDoor by ejbills, which does **not** include this fork's Chrome profile avatar feature. Use the zip above for this fork.
 
 Free for macOS 13 Ventura and later, on Apple silicon and Intel.
