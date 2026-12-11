@@ -47,8 +47,23 @@ struct WindowPreviewCompact: View, Equatable {
         ChromeProfileResolver.resolvedProfile(for: windowInfo)
     }
 
+    @ViewBuilder
+    private func chromeProfileAvatar(size: CGFloat) -> some View {
+        if let chromeProfile, let avatarImage = chromeProfile.avatarImage {
+            Image(nsImage: avatarImage)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+                .overlay {
+                    Circle().strokeBorder(Color(nsColor: .windowBackgroundColor), lineWidth: 1.5)
+                }
+                .shadow(radius: 1)
+        }
+    }
+
     private var windowTitle: String? {
-        let title = ChromeProfileResolver.displayTitle(for: windowInfo) ?? ""
+        let title = windowInfo.windowName ?? ""
         if title.isEmpty || title == appName {
             return nil
         }
@@ -101,6 +116,10 @@ struct WindowPreviewCompact: View, Equatable {
                     .frame(width: appearance.compactModeItemSize.iconSize, height: appearance.compactModeItemSize.iconSize)
                     .foregroundStyle(.secondary)
             }
+            .overlay(alignment: .bottomTrailing) {
+                chromeProfileAvatar(size: max(10, appearance.compactModeItemSize.iconSize * 0.45))
+                    .offset(x: 2, y: 2)
+            }
 
             if appearance.showAppHeader {
                 // Title content based on format
@@ -130,10 +149,6 @@ struct WindowPreviewCompact: View, Equatable {
                         }
                     }
                 }
-            }
-
-            if let chromeProfile {
-                ChromeProfileBadge(profile: chromeProfile)
             }
 
             Spacer(minLength: 0)
