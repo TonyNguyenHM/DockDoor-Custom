@@ -68,11 +68,20 @@ enum ChromeProfileResolver {
         chromeRoot.appendingPathComponent("Local State")
     }
 
+    private static func normalizedProfileName(_ raw: String) -> String {
+        var name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        for suffix in [" (Chrome của bạn)", " (Your Chrome)"] where name.hasSuffix(suffix) {
+            name = String(name.dropLast(suffix.count)).trimmingCharacters(in: .whitespacesAndNewlines)
+            break
+        }
+        return name
+    }
+
     static func profileName(fromWindowTitle title: String?) -> String? {
         guard let title, !title.isEmpty else { return nil }
         let effectiveTitle = removingIncognitoSuffix(title)
         guard let range = effectiveTitle.range(of: titleMarker, options: .backwards) else { return nil }
-        let name = effectiveTitle[range.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = normalizedProfileName(String(effectiveTitle[range.upperBound...]))
         return name.isEmpty ? nil : name
     }
 
@@ -93,7 +102,7 @@ enum ChromeProfileResolver {
     static func strippedTitle(_ title: String, profileName: String) -> String {
         let effectiveTitle = removingIncognitoSuffix(title)
         guard let range = effectiveTitle.range(of: titleMarker, options: .backwards),
-              effectiveTitle[range.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines) == profileName,
+              normalizedProfileName(String(effectiveTitle[range.upperBound...])) == normalizedProfileName(profileName),
               range.lowerBound > effectiveTitle.startIndex
         else { return effectiveTitle }
         return String(effectiveTitle[..<range.lowerBound])
