@@ -41,6 +41,11 @@ enum ChromeProfileResolver {
     private static var avatarCache: [String: NSImage?] = [:]
     private static var cachedIncognitoImage: NSImage?
     private static var didInitialLoad = false
+    private static var localStateReadFailed = false
+    private static var hasPromptedForAccessThisSession = false
+    private static var scopedChromeRoot: URL?
+    private static let bookmarkKey = "chromeProfileFolderBookmark"
+    private static let accessPromptDeclinedKey = "chromeProfileAccessPromptDeclinedAt"
 
     private static let watchQueue = DispatchQueue(label: "com.dockdoor.chrome-profile-watcher")
     private static var fileSource: DispatchSourceFileSystemObject?
@@ -55,7 +60,7 @@ enum ChromeProfileResolver {
     private static var pictureWatchers: [String: PictureWatcherBox] = [:]
 
     private static var chromeRoot: URL {
-        FileManager.default.homeDirectoryForCurrentUser
+        resolvedScopedChromeRoot() ?? FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/Google/Chrome", isDirectory: true)
     }
 
@@ -173,6 +178,78 @@ enum ChromeProfileResolver {
         defer { lock.unlock() }
         _ = currentEntriesLocked()
         return ChromeProfile(name: "Incognito", profileDir: "", avatarImage: incognitoAvatarImage(), isIncognito: true)
+    }
+
+    // MARK: - Security-scoped Chrome folder access
+
+    private static func resolvedScopedChromeRoot() -> URL? {
+        if let scopedChromeRoot { return scopedChromeRoot }
+        guard let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return nil }
+
+        var stale = false
+        guard let url = try? URL(resolvingBookmarkData: data, options: [.withSecurityScope], relativeTo: nil, bookmarkDataIsStale: &stale) else {
+            UserDefaults.standard.removeObject(forKey: bookmarkKey)
+            return nil
+        }
+        guard url.startAccessingSecurityScopedResource() else { return nil }
+        scopedChromeRoot = url
+        if stale, let refreshed = try? url.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil) {
+            UserDefaults.standard.set(refreshed, forKey: bookmarkKey)
+        }
+        return url
+    }
+
+    static var localStateNeedsAccessGrant: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return localStateReadFailed && scopedChromeRoot == nil && UserDefaults.standard.data(forKey: bookmarkKey) == nil
+    }
+
+    static func promptForChromeFolderAccessIfNeeded() {
+        guard !hasPromptedForAccessThisSession, localStateNeedsAccessGrant else { return }
+        if let declinedAt = UserDefaults.standard.object(forKey: accessPromptDeclinedKey) as? Date,
+           Date().timeIntervalSince(declinedAt) < 7 * 24 * 3600
+        {
+            return
+        }
+        hasPromptedForAccessThisSession = true
+
+        let panel = NSOpenPanel()
+        panel.title = String(localized: "Allow DockDoor to read Chrome profiles")
+        panel.message = String(localized: "Select the Google Chrome folder so DockDoor can show real profile photos on window previews.")
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.canCreateDirectories = false
+        panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/Google/Chrome", isDirectory: true)
+
+        guard panel.runModal() == .OK, let url = panel.url else {
+            UserDefaults.standard.set(Date(), forKey: accessPromptDeclinedKey)
+            return
+        }
+
+        do {
+            let data = try url.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil)
+            UserDefaults.standard.set(data, forKey: bookmarkKey)
+            UserDefaults.standard.removeObject(forKey: accessPromptDeclinedKey)
+            guard url.startAccessingSecurityScopedResource() else { return }
+
+            lock.lock()
+            scopedChromeRoot = url
+            cachedEntries = []
+            didInitialLoad = false
+            avatarCache.removeAll()
+            detachWatcherLocked()
+            for box in pictureWatchers.values {
+                box.dirSource?.cancel()
+                box.fileSource?.cancel()
+            }
+            pictureWatchers.removeAll()
+            lock.unlock()
+        } catch {
+            return
+        }
     }
 
     // MARK: - Local State (zero-polling watcher, in-memory lookups)
@@ -304,12 +381,19 @@ enum ChromeProfileResolver {
     }
 
     private static func parseEntries(at url: URL) -> [Entry]? {
-        guard let data = try? Data(contentsOf: url),
-              let object = try? JSONSerialization.jsonObject(with: data),
+        let data: Data
+        do {
+            data = try Data(contentsOf: url)
+        } catch {
+            localStateReadFailed = true
+            return nil
+        }
+        guard let object = try? JSONSerialization.jsonObject(with: data),
               let root = object as? [String: Any],
               let profile = root["profile"] as? [String: Any],
               let infoCache = profile["info_cache"] as? [String: [String: Any]]
         else { return nil }
+        localStateReadFailed = false
 
         // Sort by profile directory so duplicate display names (e.g. several
         // "Gia Huy" profiles) consistently match the earliest profile first.

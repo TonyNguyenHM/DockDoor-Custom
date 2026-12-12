@@ -38,7 +38,7 @@ Live window previews, Alt+Tab switching and keyboard controls for the Dock you a
 
 1. **Download & unzip** `DockDoor-macOS.zip` from [Releases](https://github.com/TonyNguyenHM/DockDoor-Custom/releases/latest), then drag **DockDoor.app** into your **Applications** folder.
 2. **First launch:** if macOS blocks the app, open **System Settings → Privacy & Security**, scroll down to the DockDoor message, and click **Open Anyway**.
-3. **Grant permissions** in **Privacy & Security** for DockDoor: **Accessibility**, **Screen & System Audio Recording**, and **Full Disk Access**. Full Disk Access is required on any new Mac so DockDoor can read Chrome's profile data (`Local State` and profile pictures) and show real Chrome profile avatars on window previews — without it, avatars fall back to colored initials. Every release is signed with the same persistent identity, so future updates keep these permissions automatically.
+3. **Grant permissions** in **Privacy & Security** for DockDoor: **Accessibility**, **Screen & System Audio Recording**, and **Full Disk Access**. Full Disk Access is required on any new Mac so DockDoor can read Chrome's profile data (`Local State` and profile pictures) and show real Chrome profile avatars on window previews — without it, avatars fall back to colored initials. If real photos still don't appear after enabling Full Disk Access, DockDoor will ask you once (on your first Chrome hover) to select the **Google Chrome** folder (`~/Library/Application Support/Google/Chrome`) — choosing it grants scoped access to that folder. Every release is signed with the same persistent identity, so future updates keep these permissions automatically.
 
 ## Table of Contents
 

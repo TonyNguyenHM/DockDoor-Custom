@@ -917,6 +917,9 @@ final class SharedPreviewWindowCoordinator: NSPanel {
                 windowsToShow = windows
                 resolvedInitialIndex = initialIndex
             }
+            if centeredHoverWindowState == nil {
+                ChromeProfileResolver.promptForChromeFolderAccessIfNeeded()
+            }
             windowSwitcherCoordinator.setWindows(windowsToShow, dockPosition: activeDockPosition, bestGuessMonitor: screen)
 
             if let resolvedInitialIndex {
