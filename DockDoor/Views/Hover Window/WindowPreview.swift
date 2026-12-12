@@ -392,15 +392,23 @@ struct WindowPreview: View, Equatable {
             appearance.trafficLightVisibility != .never &&
             (appearance.showMinimizedHiddenLabels ? (!windowInfo.isMinimized && !windowInfo.isHidden) : true)
 
+        let profile = chromeProfile
         let titleContent = Group {
-            if titlePresentation.reservesSpace, let title = titleToShow {
-                titleLabel(title, scrolls: titlePresentation.isVisible)
-                    .font(appearance.windowTitleFontSize.font)
-                    .padding(4)
-                    .if(!appearance.disableDockStyleTitles) { view in
-                        view.materialPill(backgroundAppearance: backgroundAppearance)
+            if profile != nil || (titlePresentation.reservesSpace && titleToShow != nil) {
+                HStack(spacing: 4) {
+                    if let profile {
+                        ChromeProfileBadge(profile: profile)
                     }
-                    .opacity(titlePresentation.isVisible ? 1 : 0)
+                    if titlePresentation.reservesSpace, let title = titleToShow {
+                        titleLabel(title, scrolls: titlePresentation.isVisible)
+                            .font(appearance.windowTitleFontSize.font)
+                            .padding(4)
+                            .if(!appearance.disableDockStyleTitles) { view in
+                                view.materialPill(backgroundAppearance: backgroundAppearance)
+                            }
+                            .opacity(titlePresentation.isVisible ? 1 : 0)
+                    }
+                }
             }
         }
 
@@ -748,15 +756,23 @@ struct WindowPreview: View, Equatable {
             appearance.trafficLightVisibility != .never &&
             (appearance.showMinimizedHiddenLabels ? (!windowInfo.isMinimized && !windowInfo.isHidden) : true)
 
+        let profile = chromeProfile
         let titleContent = Group {
-            if titlePresentation.reservesSpace, let title = titleToShow {
-                titleLabel(title, scrolls: titlePresentation.isVisible)
-                    .font(appearance.windowTitleFontSize.font)
-                    .padding(4)
-                    .if(!appearance.disableDockStyleTitles) { view in
-                        view.materialPill(backgroundAppearance: backgroundAppearance)
+            if profile != nil || (titlePresentation.reservesSpace && titleToShow != nil) {
+                HStack(spacing: 4) {
+                    if let profile {
+                        ChromeProfileBadge(profile: profile)
                     }
-                    .opacity(titlePresentation.isVisible ? 1 : 0)
+                    if titlePresentation.reservesSpace, let title = titleToShow {
+                        titleLabel(title, scrolls: titlePresentation.isVisible)
+                            .font(appearance.windowTitleFontSize.font)
+                            .padding(4)
+                            .if(!appearance.disableDockStyleTitles) { view in
+                                view.materialPill(backgroundAppearance: backgroundAppearance)
+                            }
+                            .opacity(titlePresentation.isVisible ? 1 : 0)
+                    }
+                }
             }
         }
 
