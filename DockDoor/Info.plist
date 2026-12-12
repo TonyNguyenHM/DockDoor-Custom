@@ -10,8 +10,10 @@
 	<true/>
 	<key>SUEnableInstallerLauncherService</key>
 	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
 	<key>SUFeedURL</key>
-	<string>https://dockdoor.kepler.cafe/appcast.xml</string>
+	<string>https://raw.githubusercontent.com/TonyNguyenHM/DockDoor-Custom/main/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>ANSWtGdda5j5Jgr53GvK7uE4KLaVs2cNFD8nKWXWrlI=</string>
 </dict>
