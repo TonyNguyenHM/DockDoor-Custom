@@ -35,6 +35,14 @@ enum SettingsSearchCatalog {
             icon: "power"
         ),
         SettingsSearchItem(
+            id: "general.chromeProfileAccess",
+            title: String(localized: "Allow Chrome profile access…"),
+            keywords: ["chrome", "profile", "avatar", "photo", "full disk access", "permission"],
+            tab: "General",
+            section: String(localized: "Application Basics"),
+            icon: "person.crop.circle"
+        ),
+        SettingsSearchItem(
             id: "general.menuBarIcon",
             title: String(localized: "Show menu bar icon"),
             keywords: ["status", "tray", "menu"],

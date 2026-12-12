@@ -192,6 +192,11 @@ enum ChromeProfileResolver {
             return nil
         }
         guard url.startAccessingSecurityScopedResource() else { return nil }
+        guard FileManager.default.fileExists(atPath: url.appendingPathComponent("Local State").path) else {
+            url.stopAccessingSecurityScopedResource()
+            UserDefaults.standard.removeObject(forKey: bookmarkKey)
+            return nil
+        }
         scopedChromeRoot = url
         if stale, let refreshed = try? url.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil) {
             UserDefaults.standard.set(refreshed, forKey: bookmarkKey)
@@ -202,7 +207,8 @@ enum ChromeProfileResolver {
     static var localStateNeedsAccessGrant: Bool {
         lock.lock()
         defer { lock.unlock() }
-        return localStateReadFailed && scopedChromeRoot == nil && UserDefaults.standard.data(forKey: bookmarkKey) == nil
+        guard localStateReadFailed else { return false }
+        return resolvedScopedChromeRoot() == nil
     }
 
     static func promptForChromeFolderAccessIfNeeded() {
@@ -213,18 +219,41 @@ enum ChromeProfileResolver {
             return
         }
         hasPromptedForAccessThisSession = true
+        presentChromeFolderPicker()
+    }
 
+    static func requestChromeFolderAccessFromUser() {
+        if let scopedChromeRoot {
+            scopedChromeRoot.stopAccessingSecurityScopedResource()
+            ChromeProfileResolver.scopedChromeRoot = nil
+        }
+        UserDefaults.standard.removeObject(forKey: bookmarkKey)
+        UserDefaults.standard.removeObject(forKey: accessPromptDeclinedKey)
+        hasPromptedForAccessThisSession = false
+        presentChromeFolderPicker()
+    }
+
+    private static func presentChromeFolderPicker() {
         let panel = NSOpenPanel()
         panel.title = String(localized: "Allow DockDoor to read Chrome profiles")
-        panel.message = String(localized: "Select the Google Chrome folder so DockDoor can show real profile photos on window previews.")
+        panel.message = String(localized: "Select the folder named Chrome inside the Google folder (full path: ~/Library/Application Support/Google/Chrome) so DockDoor can show real profile photos on window previews.")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = false
         panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/Google/Chrome", isDirectory: true)
+            .appendingPathComponent("Library/Application Support/Google", isDirectory: true)
 
         guard panel.runModal() == .OK, let url = panel.url else {
+            UserDefaults.standard.set(Date(), forKey: accessPromptDeclinedKey)
+            return
+        }
+        guard url.startAccessingSecurityScopedResource() else {
+            UserDefaults.standard.set(Date(), forKey: accessPromptDeclinedKey)
+            return
+        }
+        guard FileManager.default.fileExists(atPath: url.appendingPathComponent("Local State").path) else {
+            url.stopAccessingSecurityScopedResource()
             UserDefaults.standard.set(Date(), forKey: accessPromptDeclinedKey)
             return
         }
@@ -233,23 +262,24 @@ enum ChromeProfileResolver {
             let data = try url.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil)
             UserDefaults.standard.set(data, forKey: bookmarkKey)
             UserDefaults.standard.removeObject(forKey: accessPromptDeclinedKey)
-            guard url.startAccessingSecurityScopedResource() else { return }
-
-            lock.lock()
-            scopedChromeRoot = url
-            cachedEntries = []
-            didInitialLoad = false
-            avatarCache.removeAll()
-            detachWatcherLocked()
-            for box in pictureWatchers.values {
-                box.dirSource?.cancel()
-                box.fileSource?.cancel()
-            }
-            pictureWatchers.removeAll()
-            lock.unlock()
         } catch {
+            url.stopAccessingSecurityScopedResource()
+            UserDefaults.standard.set(Date(), forKey: accessPromptDeclinedKey)
             return
         }
+
+        lock.lock()
+        scopedChromeRoot = url
+        cachedEntries = []
+        didInitialLoad = false
+        avatarCache.removeAll()
+        detachWatcherLocked()
+        for box in pictureWatchers.values {
+            box.dirSource?.cancel()
+            box.fileSource?.cancel()
+        }
+        pictureWatchers.removeAll()
+        lock.unlock()
     }
 
     // MARK: - Local State (zero-polling watcher, in-memory lookups)

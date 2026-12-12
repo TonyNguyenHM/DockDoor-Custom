@@ -35,6 +35,11 @@ struct MainSettingsView: View {
             LaunchAtLogin.Toggle(String(localized: "Launch DockDoor at login"))
                 .settingsSearchTarget("general.launchAtLogin")
 
+            Button(String(localized: "Allow Chrome profile access…")) {
+                ChromeProfileResolver.requestChromeFolderAccessFromUser()
+            }
+            .settingsSearchTarget("general.chromeProfileAccess")
+
             Toggle(isOn: $showMenuBarIcon, label: { Text("Show menu bar icon") })
                 .settingsSearchTarget("general.menuBarIcon")
                 .onChange(of: showMenuBarIcon) { isOn in
